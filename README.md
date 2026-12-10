@@ -40,6 +40,12 @@ Designed **top-down**: conceptual model (entities and relationships) → logical
 - Aggregations with `GROUP BY` / `HAVING` (e.g. labs running more than one test)
 - Full **CRUD testing** (create, read, update, delete) to validate the schema
 
+## Data integrity and access
+
+- **Integrity:** required fields such as IDs, date of birth, infection status, zip code, test date and test result are declared `NOT NULL`, and strict types (`INT64`, `BOOL`, `DATE`) reject bad values. Relationships between tables (`USER_ID`, `LAB_ID`, `GPS_LOC`, `ZIPCODE`) are defined in the ER model and used in every join. BigQuery does not enforce primary or foreign keys, so one-to-many rules are checked with queries instead.
+- **Controlled access:** views expose only the fields each task needs. `USERDATA` shows a user's tests, lab, state and result, and hides phone, date of birth, password and GPS data. `TRACING_VIEW` returns only the name, phone and living status that admins need to notify exposed users. The `GetCovidCases` procedure returns a count per state, not individual records.
+- **Testing:** `testing_query_statements.sql` runs create, read, update and delete operations, confirms that wrong data types, wrong column counts and badly formatted dates are rejected, and checks one-to-many business rules (one user can take many tests and have many tracker records, and one zip code can cover many users).
+
 ## Repository contents
 
 | File | Description |
@@ -61,6 +67,8 @@ Designed **top-down**: conceptual model (entities and relationships) → logical
 
 - Generalize the schema for tracing other infectious diseases
 - Add user symptom surveys to improve risk scoring
+- Hash stored passwords and mask phone numbers and GPS coordinates
+- Add role-based permissions (BigQuery IAM) so app users and health administrators see different data
 
 ## Team
 
